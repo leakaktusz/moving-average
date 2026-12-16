@@ -1,3 +1,4 @@
+import argparse
 import json
 import numpy as np
 from datetime import datetime
@@ -10,10 +11,13 @@ def read_json():
     #print(data)
     return data
     
-def get_days():
-    n= int(input("Enter a number: "))
+# Reads the instrument and the days from the command, e.g. "python calculate.py Inst2 50"
+def get_arguments():
+    parser = argparse.ArgumentParser(description="Plot daily prices with a moving average")
+    parser.add_argument("instrument", choices=["Inst1", "Inst2"])
+    parser.add_argument("days", type=int, help="window size of the moving average")
+    return parser.parse_args()
 
-    return n
 def calc_moving_avg(days, data):
     return np.convolve(data, np.ones(days)/days, mode="valid")
 
@@ -57,12 +61,14 @@ def draw_plot(fig, rows, days):
 # Runs only with "python calculate.py", not when main.py imports this file
 if __name__ == "__main__":
     import matplotlib.pyplot as plt
-    days = get_days()
+    args = get_arguments()
     data = read_json()
-    rows = get_clean_rows(data, "Inst1")
+    rows = get_clean_rows(data, args.instrument)
+    if args.days < 1 or args.days > len(rows):
+        raise SystemExit(f"Days must be between 1 and {len(rows)}")
 
     fig = plt.figure(figsize=(10, 6))
-    draw_plot(fig, rows, days)
+    draw_plot(fig, rows, args.days)
     plt.savefig("moving_average.png")
     plt.show()
 
