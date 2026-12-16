@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moving average</title>
+  <style>
+    body { font-family: sans-serif; max-width: 1000px; margin: 2rem auto; padding: 0 1rem; }
+    label { margin-right: 1.5rem; }
+    input { width: 5rem; }
+    img { display: block; width: 100%; margin-top: 1rem; }
+    #message { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>Moving average</h1>
+
+  <label>Instrument
+    <select id="instrument">
+      <option>Inst1</option>
+      <option>Inst2</option>
+    </select>
+  </label>
+
+  <label>Days
+    <input id="days" type="number" min="1" value="20">
+  </label>
+
+  <button id="save">Save plot</button>
+
+  <p id="message"></p>
+  <img id="plot" alt="Price and moving average">
+
+  <script>
+    const instrument = document.getElementById("instrument");
+    const days = document.getElementById("days");
+    const message = document.getElementById("message");
+    const plot = document.getElementById("plot");
+    const save = document.getElementById("save");
+
+    // Ask the API for a new plot with the chosen values
+    function showPlot() {
+      plot.src = `/instruments/${instrument.value}/plot?window=${days.value}`;
+    }
+
+    plot.onload = () => {
+      message.textContent = "";
+      plot.hidden = false;
+      save.disabled = false;
+    };
+
+    plot.onerror = () => {
+      message.textContent = "Days must be a whole number between 1 and the number of prices.";
+      plot.hidden = true;
+      save.disabled = true;
+    };
+
+    // Download the plot that is shown now
+    save.onclick = () => {
+      const link = document.createElement("a");
+      link.href = plot.src;
+      link.download = `${instrument.value}_${days.value}_days.png`;
+      link.click();
+    };
+
+    instrument.onchange = showPlot;
+    days.onchange = showPlot;
+    showPlot();
+  </script>
+</body>
+</html>

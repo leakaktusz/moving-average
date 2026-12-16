@@ -35,28 +35,34 @@ def get_clean_rows(data, instrument):
     rows = parse_dates(data[instrument])
     return sorted(rows, key=lambda row: row["date"])
 
-
-# Runs only with "python calculate.py", not when main.py imports this file
-if __name__ == "__main__":
-    import matplotlib.pyplot as plt 
-    days = get_days()
-    data = read_json()
-    rows = get_clean_rows(data, "Inst1")
+# Draws the plot on an empty figure. Used by the command line and by the API
+def draw_plot(fig, rows, days):
     dates = [row["date"] for row in rows]
     prices = [row["price"] for row in rows]
     ma = calc_moving_avg(days, prices)
 
-    plt.figure(figsize=(10, 6))
-    plt.plot(dates, prices, label="Price")
-    plt.plot(dates[days - 1:], ma, label=f"{days}-day moving average")
+    ax = fig.subplots()
+    ax.plot(dates, prices, label="Price")
+    ax.plot(dates[days - 1:], ma, label=f"{days}-day moving average")
 
     label_dates = dates[::100]
-    plt.xticks(label_dates, [d.strftime("%Y-%m-%d") for d in label_dates], rotation=90, fontsize=8)
+    ax.set_xticks(label_dates, [d.strftime("%Y-%m-%d") for d in label_dates], rotation=90, fontsize=8)
 
-    plt.xlabel("Date")
-    plt.ylabel("Price")
-    plt.legend()
-    plt.tight_layout()
+    ax.set_xlabel("Date")
+    ax.set_ylabel("Price")
+    ax.legend()
+    fig.tight_layout()
+
+
+# Runs only with "python calculate.py", not when main.py imports this file
+if __name__ == "__main__":
+    import matplotlib.pyplot as plt
+    days = get_days()
+    data = read_json()
+    rows = get_clean_rows(data, "Inst1")
+
+    fig = plt.figure(figsize=(10, 6))
+    draw_plot(fig, rows, days)
     plt.savefig("moving_average.png")
     plt.show()
 
